@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#17221f"><title>CastleGrow | Character Studio</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#121a18;color:#f1f4ed;font:15px/1.5 system-ui,sans-serif}header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid #34433d;background:#1b2823}header b{font-size:20px;letter-spacing:-.5px}small,.muted{color:#a7b9ae}main{max-width:1160px;margin:auto;padding:24px}.intro{margin-bottom:18px}h1{font-size:28px;margin:0 0 4px}h2{font-size:16px;margin:0 0 12px}.layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}.panel{background:#202d27;border:1px solid #394a40;border-radius:16px;padding:16px}.stage{position:relative;border-radius:12px;overflow:hidden;background:#dbe3d4;min-height:320px;display:grid;place-items:center;background-image:linear-gradient(#52624f12 1px,transparent 1px),linear-gradient(90deg,#52624f12 1px,transparent 1px);background-size:24px 24px}.stage svg{width:100%;height:clamp(300px,48vh,500px);display:block}.tag{position:absolute;top:12px;left:12px;background:#f3f4e9;color:#405241;padding:5px 9px;border-radius:6px;font-size:12px;font-weight:700}.buttons{display:flex;gap:8px;flex-wrap:wrap}button,select,input{font:inherit}button,select{background:#2d4035;color:#f1f4ed;border:1px solid #526b5b;border-radius:8px;min-height:44px;padding:8px 12px;cursor:pointer}button:hover{background:#405847}button.active,button.primary{background:#b9d69a;color:#17291e;border-color:#b9d69a;font-weight:700}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e9cf79;outline-offset:2px}.section{margin-top:18px;padding-top:16px;border-top:1px solid #3c4a41}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:5px;color:#c6d4c9;font-size:13px}select{width:100%}.color{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#26382e;padding:8px;border-radius:8px}input[type=color]{width:42px;height:36px;background:transparent;border:0;padding:0;cursor:pointer}.motion{margin-top:12px}#status{min-height:22px;margin:8px 0 0;color:#c4dda9;font-size:13px}footer{margin-top:18px;color:#93a79a;font-size:12px}.svgroot{overflow:visible}.unit,.weapon-mount,.leg-front,.leg-back{transform-box:view-box}.unit{transform-origin:120px 168px}.weapon-mount{transform-origin:129px 126px}.leg-front{transform-origin:127px 141px}.leg-back{transform-origin:113px 141px}.idle .unit{animation:breathe 1.8s ease-in-out infinite}.walk .leg-front{animation:step .65s ease-in-out infinite alternate}.walk .leg-back{animation:step .65s ease-in-out infinite alternate-reverse}.walk .unit{animation:breathe .65s ease-in-out infinite}.attack .weapon-mount{animation:swing .8s ease-in-out infinite}.attack.thrust .weapon-mount{animation:thrust .8s ease-in-out infinite}.attack.cast .weapon-mount{animation:cast .8s ease-in-out infinite}.paused *{animation-play-state:paused!important}@keyframes breathe{50%{transform:translateY(-1.5px)}}@keyframes step{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}@keyframes swing{0%,100%{transform:rotate(0)}30%{transform:rotate(-40deg)}58%{transform:rotate(38deg)}}@keyframes thrust{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}@keyframes cast{0%,100%{transform:rotate(0)}45%{transform:rotate(-18deg)}}@media(max-width:700px){main{padding:14px}header{padding:14px}h1{font-size:23px}.layout{grid-template-columns:1fr}.stage{min-height:270px}.stage svg{height:300px}}@media(prefers-reduced-motion:reduce){.idle .unit{animation:none}}
-</style></head><body><header><b>🏰 CastleGrow <small> / Studio</small></b><small>v0.0.4</small></header>
+</style></head><body><header><b>🏰 CastleGrow <small> / Studio</small></b><small>v0.0.5</small></header>
 <main><div class="intro"><h1>캐릭터 스튜디오</h1><div class="muted">공용 졸라맨 하나, 무한한 파츠 조합.</div></div><div class="layout"><section class="panel"><h2>캐릭터 미리보기</h2><div class="stage"><span class="tag" id="modeTag">BASE · SVG</span><svg id="preview" class="svgroot idle" viewBox="0 10 240 185" role="img" aria-label="캐릭터 미리보기"></svg></div><div class="buttons motion" id="motions"><button data-motion="idle" class="active">대기</button><button data-motion="walk">이동</button><button data-motion="attack">공격</button><button id="pause">정지</button></div><p class="muted" style="font-size:12px;margin-bottom:0">원형 머리 + 네모 몸통 + 두 다리. 무기는 몸통에 직접 부착합니다.</p></section>
 <section class="panel"><h2>직업 프리셋</h2><div class="buttons" id="presets"><button data-preset="base">기본</button><button data-preset="warrior">전사</button><button data-preset="archer">궁수</button><button data-preset="mage">마법사</button><button data-preset="necro">네크로맨서</button></div>
 <div class="section"><h2>파츠 교체</h2><div class="fields">
@@ -52,18 +52,41 @@ function draw(){
   // Color tinting remains deterministic for user-selected hex colors.
  const shade=(hex,k)=>'#'+[1,3,5].map(i=>{const v=parseInt(hex.slice(i,i+2),16);return Math.round(k>=0?v+(255-v)*k:v*(1+k)).toString(16).padStart(2,'0')}).join('');
  const g=(id,color,light=.20,dark=-.20)=>`<linearGradient id="${id}" x1="0%" y1="0%" x2="85%" y2="100%"><stop stop-color="${shade(color,light)}"/><stop offset=".52" stop-color="${color}"/><stop offset="1" stop-color="${shade(color,dark)}"/></linearGradient>`;
+
  const boot=x=>state.boots==='on'?`<path d="M${x-3} 161 h6 v4 l5 1 v4 h-11Z" fill="url(#armorG)" stroke-width="1.8"/>`:'';
- $('preview').innerHTML=`<defs>${g('skinG',s,.28,-.12)}${g('armorG',a,.23,-.25)}${g('metalG',m,.35,-.26)}${g('accentG',c,.30,-.24)}${g('boneG','#fffaf0',.2,-.15)}<radialGradient id="shadowG"><stop stop-color="#28372c" stop-opacity=".29"/><stop offset="1" stop-color="#28372c" stop-opacity="0"/></radialGradient></defs>
- <ellipse cx="120" cy="173" rx="30" ry="6" fill="url(#shadowG)"/>
+ $('preview').innerHTML=`<defs>
+ ${g('armorG',a,.23,-.25)}${g('metalG',m,.35,-.26)}${g('accentG',c,.30,-.24)}${g('boneG','#fffaf0',.2,-.15)}
+ <clipPath id="baseHeadClip"><circle cx="120" cy="78" r="31"/></clipPath>
+ <clipPath id="baseBodyClip"><rect x="107" y="109" width="26" height="32" rx="1.5"/></clipPath>
+ <radialGradient id="shadowG"><stop stop-color="#28372c" stop-opacity=".29"/><stop offset="1" stop-color="#28372c" stop-opacity="0"/></radialGradient>
+ </defs>
+ <ellipse cx="120" cy="173" rx="26" ry="5" fill="url(#shadowG)"/>
  <g class="unit" stroke="${outline}" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
  ${state.back==='cape'?`<path d="M108 110 L97 150 Q106 146 120 150 Q130 145 139 150 L132 110Z" fill="url(#accentG)"/><path d="M111 113 L106 145 M129 113 L131 144" stroke="#34272a" stroke-opacity=".25" stroke-width="1.5" fill="none"/>`:''}
- <g class="leg-back"><path d="M113 141 L110 168" fill="none" stroke-width="3.6"/>${boot(110)}</g>
- <g class="leg-front"><path d="M127 141 L130 168" fill="none" stroke-width="3.6"/>${boot(130)}</g>
- <rect x="107" y="109" width="26" height="32" fill="url(#skinG)"/>
+ <g class="leg-back"><path d="M113 141 L110 168" stroke="#29282b" fill="none" stroke-width="3.8"/>${boot(110)}</g>
+ <g class="leg-front"><path d="M127 141 L130 168" stroke="${outline}" fill="none" stroke-width="3.8"/>${boot(130)}</g>
+ <!-- BASE: same rectangle, circle and two legs; material detail does not alter anchors. -->
+ <rect x="107" y="109" width="26" height="32" rx="1.5" fill="${s}" stroke="none"/>
+ <g clip-path="url(#baseBodyClip)" stroke="none">
+ <path d="M126 109 H134 V142 H106 V135 H126Z" fill="${shade(s,-.16)}"/>
+ <path d="M109 111 H125 L123 114 H111 V130 H109Z" fill="${shade(s,.65)}" opacity=".85"/>
+ <path d="M107 109 H133 V115 Q120 118 107 115Z" fill="${shade(s,-.16)}" opacity=".55"/>
+ </g>
+ <rect x="107" y="109" width="26" height="32" rx="1.5" fill="none" stroke-width="3"/>
  ${body}
- <circle cx="120" cy="78" r="31" fill="url(#skinG)" stroke-width="3"/>
- <path d="M96 65 Q101 53 113 50" stroke="#fff" stroke-opacity=".75" stroke-width="2.5" fill="none"/>
- <g fill="${outline}" stroke="none"><ellipse cx="125" cy="80" rx="2.5" ry="3.1"/><ellipse cx="138" cy="80" rx="2.5" ry="3.1"/></g>
+ <circle cx="120" cy="78" r="31" fill="${s}" stroke="none"/>
+ <g clip-path="url(#baseHeadClip)" stroke="none">
+ <path d="M137 52 Q149 72 137 91 Q119 108 95 92 Q108 117 138 107 Q160 96 155 69Z" fill="${shade(s,-.15)}"/>
+ <path d="M140 56 Q151 80 137 95 Q123 108 103 100 Q117 113 139 105 Q159 93 151 65Z" fill="${shade(s,-.24)}" opacity=".45"/>
+ <path d="M96 69 Q100 53 115 50 Q123 48 128 52 Q109 52 103 68 Q98 75 96 69Z" fill="#fff" opacity=".72"/>
+ </g>
+ <circle cx="120" cy="78" r="31" fill="none" stroke-width="3.2"/>
+ <g fill="${outline}" stroke="none">
+ <rect x="120" y="75.5" width="5.4" height="8.8" rx="2.7"/>
+ <rect x="133.7" y="75.5" width="5.4" height="8.8" rx="2.7"/>
+ <circle cx="121.8" cy="77.4" r="1" fill="#fff" opacity=".72"/>
+ <circle cx="135.5" cy="77.4" r="1" fill="#fff" opacity=".72"/>
+ </g>
  ${head}
  <g class="weapon-mount"><g transform="translate(129 126) scale(.82) translate(-145 -138)">${weapon}</g>${state.weapon!=='none'&&state.gloves==='on'?`<circle cx="129" cy="126" r="3.5" fill="url(#armorG)" stroke-width="1.6"/>`:''}</g>
  </g>`;
